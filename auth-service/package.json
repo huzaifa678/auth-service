@@ -23,7 +23,8 @@
     "#metrics/*": "./src/metrics/*",
     "#graphql/*": "./src/graphql/*",
     "#test/*": "./__test__/*",
-    "#schema/*": "./src/schema/*"
+    "#schema/*": "./src/schema/*",
+    "#validation/*": "./src/validation/*"
   },
   "keywords": [],
   "author": "",
