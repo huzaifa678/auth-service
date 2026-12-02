@@ -90,7 +90,7 @@ describe('Auth Controller', () => {
 
       const query = `
         mutation {
-          register(email: "test@test.com", password: "123456") {
+          register(email: "test@test.com", password: "password123") {
             id
             email
           }
@@ -101,7 +101,7 @@ describe('Auth Controller', () => {
 
       expect(registerUser).toHaveBeenCalledWith({
         email: 'test@test.com',
-        password: '123456',
+        password: 'password123',
       });
       expect(res.body.data.register).toEqual(mockUser);
     });

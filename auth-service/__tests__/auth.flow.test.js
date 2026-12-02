@@ -65,7 +65,7 @@ describe('Auth Integration Flow', () => {
     registerUser.mockResolvedValue(mockUser);
     const registerQuery = `
       mutation {
-        register(email: "test@test.com", password: "123456") {
+        register(email: "test@test.com", password: "password123") {
           id
           email
         }
@@ -76,7 +76,7 @@ describe('Auth Integration Flow', () => {
       .post('/api/auth')
       .send({ query: registerQuery });
 
-    expect(registerUser).toHaveBeenCalledWith({ email: 'test@test.com', password: '123456' });
+    expect(registerUser).toHaveBeenCalledWith({ email: 'test@test.com', password: 'password123' });
     expect(registerRes.body.data.register).toEqual(mockUser);
 
     const loginTokens = { accessToken: 'access-token', refreshToken: 'refresh-token', user: mockUser };
