@@ -74,5 +74,17 @@
     "jest": "^30.2.0",
     "nodemon": "^3.1.11",
     "supertest": "^7.2.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "body-parser": "^2.4.0",
+      "cross-spawn": "^7.1.0",
+      "effect": "^3.22.1",
+      "@graphql-tools/utils": "^12.0.2",
+      "@opentelemetry/propagator-jaeger": "^2.9.0",
+      "deepmerge-ts": "^8.0.0",
+      "mysql2": "^3.22.0",
+      "protobufjs@>=8.0.0 <8.4.1": ">=8.4.1"
+    }
   }
 }
