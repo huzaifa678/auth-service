@@ -4,11 +4,11 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  // Runtime queries go through the @prisma/adapter-pg driver adapter
-  // (src/db/prisma.js). `prisma migrate deploy` (the GitOps migration Job in the
-  // CD repo) has no prisma.config.ts in the runtime image, so it reads the
-  // connection string from DATABASE_URL here instead.
-  url      = env("DATABASE_URL")
+  // Prisma 7 no longer accepts `url` here. Runtime queries go through the
+  // @prisma/adapter-pg driver adapter (src/db/prisma.js), and Migrate reads the
+  // connection string from `datasource.url` in prisma.config.ts. The GitOps
+  // migration Job in the CD repo must therefore ship prisma.config.ts (and set
+  // DATABASE_URL) in its image for `prisma migrate deploy`.
 }
 
 model User {
