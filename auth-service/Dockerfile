@@ -18,6 +18,9 @@ RUN pnpm exec prisma generate
 FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS runtime
 WORKDIR /app
 
+# Patch OS packages.
+RUN apk upgrade --no-cache
+
 ENV NODE_ENV=production
 
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
@@ -27,6 +30,10 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack 
 
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/prisma ./prisma
+# Prisma 7 reads the Migrate datasource URL from prisma.config.ts (no longer from
+# the schema's datasource `url`), so the db-migrate Job's `prisma migrate deploy`
+# needs this file present in the image's /app working dir.
+COPY --from=build /app/prisma.config.ts ./prisma.config.ts
 COPY --from=build /app/src ./src
 COPY --from=build /app/index.js ./index.js
 COPY --from=build /app/logger.js ./logger.js
