@@ -12,6 +12,10 @@ env:
   CONFTEST_VERSION: 0.56.0
   TRIVY_VERSION: v0.58.1
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   guardrails:
     runs-on: ubuntu-latest
