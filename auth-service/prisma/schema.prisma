@@ -1,5 +1,10 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // Runtime is node:22-alpine (musl); build now matches. Pin the musl target so the
+  // engines (incl. the schema engine used by `prisma migrate deploy` in the GitOps
+  // db-migrate Job) are baked for the runtime platform — the Job has no egress and
+  // runs on a non-writable, non-owned node_modules, so no runtime download is possible.
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
 }
 
 datasource db {

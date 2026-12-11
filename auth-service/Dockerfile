@@ -1,15 +1,26 @@
-FROM node:22@sha256:0e5f906573693feaa1e21057ebdcfdb5bd5021f050b2dc7c9deceb629c7da2a8 AS deps
+FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS deps
 WORKDIR /app
 
 RUN corepack enable && corepack prepare pnpm@10.28.2 --activate
+
+# Build on the SAME libc as the runtime (alpine/musl). bcrypt and the Prisma engines
+# are native: built against glibc (node:22) they do not run on the musl runtime, which
+# made the db-migrate Job's `prisma migrate deploy` try to fetch a musl schema engine
+# at runtime and fail (no egress; node_modules is root-owned and the Job runs as UID
+# 10001). musl toolchain + openssl let bcrypt compile and Prisma fetch musl engines
+# here, baked into the image.
+RUN apk add --no-cache python3 make g++ openssl
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 RUN pnpm install --frozen-lockfile
-FROM node:22@sha256:0e5f906573693feaa1e21057ebdcfdb5bd5021f050b2dc7c9deceb629c7da2a8 AS build
+FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS build
 WORKDIR /app
 
 RUN corepack enable && corepack prepare pnpm@10.28.2 --activate
+
+# openssl is needed for `prisma generate` to resolve/download the musl engines.
+RUN apk add --no-cache openssl
 
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -18,8 +29,9 @@ RUN pnpm exec prisma generate
 FROM node:22-alpine@sha256:0a7108bf6c7bf5de370ffb1a3ed6be93d405b43ff159f681a8d18c0e2bc2e402 AS runtime
 WORKDIR /app
 
-# Patch OS packages.
-RUN apk upgrade --no-cache
+# Patch OS packages. openssl is required by the Prisma schema engine at runtime
+# (`prisma migrate deploy` in the db-migrate Job links against libssl).
+RUN apk add --no-cache openssl && apk upgrade --no-cache
 
 ENV NODE_ENV=production
 
